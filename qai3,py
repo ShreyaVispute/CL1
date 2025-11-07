@@ -1,0 +1,55 @@
+# # implementing a 5 qubit quantum fourier transform
+# from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister, transpile
+# from qiskit_aer import AerSimulator
+# from qiskit.circuit.library import QFT
+# from qiskit.visualization import plot_histogram, circuit_drawer
+# backend = AerSimulator()
+# output = transpile(circuit,backend)
+# output = backend.run(output,shots=100)
+# output.result()
+# a = output.result().get_counts()
+# a
+# circuit = QuantumCircuit(5,5)
+# circuit.x([0])
+# circuit.x([2])
+# circuit.x([4])
+# qft= QFT(num_qubits=5,approximation_degree=0,do_swaps=True,inverse=False,insert_barriers=False,name="qft1")
+# circuit.append(qft,range(5))
+# circuit.measure(range(5),range(5))
+# circuit.draw()
+# circuit_drawer(circuit,output="mpl")
+# plot_histogram(a)
+
+from qiskit import QuantumCircuit, transpile
+from qiskit_aer import AerSimulator
+from qiskit.circuit.library import QFT
+from qiskit.visualization import plot_histogram, circuit_drawer
+
+# Step 1: Create a 5-qubit quantum circuit
+circuit = QuantumCircuit(5, 5)
+
+# Initialize qubits (Example: set qubits 0,2,4 to |1⟩)
+circuit.x([0, 2, 4])
+
+# Step 2: Apply QFT on all 5 qubits
+qft = QFT(num_qubits=5, approximation_degree=0, do_swaps=True)
+circuit.append(qft, range(5))
+
+# Step 3: Measure all qubits
+circuit.measure(range(5), range(5))
+
+# View the circuit
+print(circuit.draw())
+
+# Step 4: Run on simulator
+backend = AerSimulator()
+compiled = transpile(circuit, backend)
+job = backend.run(compiled, shots=1000)
+result = job.result()
+
+# Step 5: Get and display results
+counts = result.get_counts()
+print("\nMeasurement Results:", counts)
+
+# Step 6: Plot histogram
+plot_histogram(counts)
